@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- A repository whose git config sets `color.ui` (or `color.diff`) to
+  `always` shows a file's approved and last-round forms, its replay and its
+  ledgered response as a plain patch. They used to come back wrapped in
+  terminal color codes, which the page read as no changes at all.
 - A repository whose git config sets `diff.noprefix` is reviewed under its
   files' real names. An empty or binary file used to be named twice over
   (`logo.png logo.png`), and a file under a top-level `a/` or `b/`
