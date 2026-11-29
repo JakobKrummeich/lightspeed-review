@@ -54,6 +54,8 @@ export type DiffBetween =
  * is not a patch. `--src-prefix=a/ --dst-prefix=b/`: replay reads the patch
  * with `parseDiff`, which strips exactly those, so `diff.noprefix` turned
  * `b/real.txt` into `real.txt` and its response hunks were never found.
+ * `--no-color`: `color.ui=always` colors even a pipe, and an escape-wrapped
+ * header is no file to `parseDiff`.
  */
 export function readDiffBetween(
   repoRoot: string,
@@ -67,6 +69,7 @@ export function readDiffBetween(
       "--literal-pathspecs",
       "diff",
       "--no-ext-diff",
+      "--no-color",
       "--find-renames",
       "--src-prefix=a/",
       "--dst-prefix=b/",

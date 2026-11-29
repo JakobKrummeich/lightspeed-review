@@ -74,6 +74,21 @@ test("readDiffBetween reads git's own patch past a configured external diff tool
   assert.doesNotMatch(patch, /external-tool/);
 });
 
+test("readDiffBetween reads a plain patch past a reviewer's color.ui=always", () => {
+  // `always` colors even a pipe: every header and hunk line came back wrapped
+  // in ANSI escapes, so `parseDiff` found no file in the approved form or replay.
+  const { repoRoot, first, second } = repoWithTwoCommits();
+  git(repoRoot, "config", "color.ui", "always");
+
+  const patch = patchOf(readDiffBetween(repoRoot, first, second, ["src/app.tsx"]));
+
+  assert.ok(!patch.includes("\u001b["), `an escape code reached the patch: ${patch}`);
+  assert.deepEqual(
+    parseDiff(patch).map((file) => file.path),
+    ["src/app.tsx"],
+  );
+});
+
 test("readDiffBetween keeps a reviewer's diff.noprefix from renaming a top-level b/ file", () => {
   // Replay finds a file's response hunks by `parseDiff` path; under noprefix
   // `+++ b/real.txt` lost `b/` to the prefix strip and the edit went unseen.
