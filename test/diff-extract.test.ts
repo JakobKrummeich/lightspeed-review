@@ -274,6 +274,32 @@ test("extractDiff reads the branch's own commit subjects, newest first", () => {
   assert.deepEqual(commits, ["work"]);
 });
 
+/**
+ * Regression: `log.showSignature` makes `git log` print its verdict on a
+ * signed commit to stdout, even under `--format=%s`, so the verdict line was
+ * read as a commit subject and shown in the intent band beside the real one.
+ * An SSH key signs here because `ssh-keygen` needs no keyring or agent.
+ */
+test("a reviewer's log.showSignature adds no line to the branch's commit subjects", () => {
+  const repoRoot = newRepo();
+  const key = join(repoRoot, ".git", "signing-key");
+  const allowed = join(repoRoot, ".git", "allowed-signers");
+  execFileSync("ssh-keygen", ["-q", "-t", "ed25519", "-N", "", "-f", key]);
+  writeFileSync(allowed, `t@t ${readFileSync(`${key}.pub`, "utf8")}`);
+  fixtureGit(repoRoot, "commit", "--allow-empty", "-m", "base");
+  fixtureGit(repoRoot, "checkout", "-b", "feature");
+  fixtureGit(repoRoot, "config", "gpg.format", "ssh");
+  fixtureGit(repoRoot, "config", "user.signingkey", key);
+  fixtureGit(repoRoot, "config", "gpg.ssh.allowedSignersFile", allowed);
+  fixtureGit(repoRoot, "commit", "-S", "--allow-empty", "-m", "signed work");
+  fixtureGit(repoRoot, "config", "log.showSignature", "true");
+
+  const { commits } = extractDiff(repoRoot, "feature", "main");
+
+  assert.deepEqual(commits, ["signed work"]);
+  rmSync(repoRoot, { recursive: true, force: true });
+});
+
 test("diffStats counts binary files in binary_skipped", () => {
   const stats = diffStats(parseDiff(sampleDiff));
 
