@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- A repository whose git config sets `log.showSignature` lists only its
+  branch's commit subjects beside the intent. A signed commit used to add
+  git's signature verdict (`Good "git" signature for …`) to the list as if
+  it were one more commit.
 - A repository whose git config sets `color.ui` (or `color.diff`) to
   `always` shows a file's approved and last-round forms, its replay and its
   ledgered response as a plain patch. They used to come back wrapped in

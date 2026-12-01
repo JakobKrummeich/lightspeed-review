@@ -89,9 +89,13 @@ export function extractDiff(repoRoot: string, branch: string, base: string): Ext
   };
 }
 
-/** `base..branch`: the commits this branch adds, not the ones both share. */
+/**
+ * `base..branch`: the commits this branch adds, not the ones both share.
+ * `--no-show-signature`: `log.showSignature` prints a signed commit's verdict
+ * on stdout even under `--format=%s`, and it was read as one more subject.
+ */
 function branchCommitSubjects(repoRoot: string, branch: string, base: string): string[] {
-  const log = git(repoRoot, ["log", "--format=%s", `${base}..${branch}`]);
+  const log = git(repoRoot, ["log", "--no-show-signature", "--format=%s", `${base}..${branch}`]);
   return log === undefined ? [] : log.split("\n").filter((subject) => subject !== "");
 }
 
