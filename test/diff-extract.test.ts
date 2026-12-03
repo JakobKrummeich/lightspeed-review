@@ -254,6 +254,29 @@ test("a reviewer's diff.noprefix does not change the paths the review reads", ()
   ]);
 });
 
+/**
+ * Regression: `diff.suppressBlankEmpty` prints a blank context line as an
+ * empty line, with no ` ` marker. diff2html skips empty lines, so every line
+ * below a blank one was numbered one short, and a reviewer's `file:line` sent
+ * the agent to the line above the one they meant.
+ */
+test("a reviewer's diff.suppressBlankEmpty leaves every hunk line its marker column", () => {
+  const repoRoot = newRepo();
+  writeFileSync(join(repoRoot, "spaced.txt"), "a\n\nb\n");
+  fixtureGit(repoRoot, "add", ".");
+  fixtureGit(repoRoot, "commit", "-m", "base");
+  fixtureGit(repoRoot, "checkout", "-b", "feature");
+  writeFileSync(join(repoRoot, "spaced.txt"), "a\n\nc\n");
+  fixtureGit(repoRoot, "commit", "-am", "work");
+  fixtureGit(repoRoot, "config", "diff.suppressBlankEmpty", "true");
+
+  const { files } = extractDiff(repoRoot, "feature", "main");
+
+  const body = splitHunks(fileByPath(files, "spaced.txt").diff).hunks.map((hunk) => hunk.body);
+  assert.deepEqual(body, [" a\n \n-b\n+c"]);
+  rmSync(repoRoot, { recursive: true, force: true });
+});
+
 test("extractDiff resolves the merge base and the branch tip to commit ids", () => {
   const repoRoot = gitRepoWithBranch();
   const revision = (rev: string) =>

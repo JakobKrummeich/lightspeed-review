@@ -154,8 +154,14 @@ export function diffStats(files: DiffFile[]): DiffStats {
  * are asked for rather than left to `diff.noprefix` or `diff.srcPrefix`. Under
  * `noprefix` an empty or binary file was named `x x` from its header, and a
  * real top-level `b/` directory lost its name to the strip.
+ * `-c diff.suppressBlankEmpty=false` (git has no flag for it): under that
+ * config a blank context line comes out empty, with no ` ` marker. diff2html
+ * skips empty lines, so every line below it was numbered one short and a
+ * reviewer's `file:line` pointed the agent at the line above.
  */
 const DIFF_ARGS = [
+  "-c",
+  "diff.suppressBlankEmpty=false",
   "diff",
   "--no-ext-diff",
   "--src-prefix=a/",

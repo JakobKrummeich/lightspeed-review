@@ -111,6 +111,24 @@ test("readDiffBetween keeps a reviewer's diff.noprefix from renaming a top-level
   );
 });
 
+test("readDiffBetween keeps a blank context line's marker past diff.suppressBlankEmpty", () => {
+  // An unmarked blank line is skipped by diff2html, so the replay numbered
+  // every line below it one short.
+  const repoRoot = newRepo("lsr-blank-");
+  writeFileSync(join(repoRoot, "spaced.txt"), "a\n\nb\n");
+  git(repoRoot, "add", ".");
+  git(repoRoot, "commit", "-m", "first");
+  const first = git(repoRoot, "rev-parse", "HEAD");
+  writeFileSync(join(repoRoot, "spaced.txt"), "a\n\nc\n");
+  git(repoRoot, "commit", "-am", "second");
+  const second = git(repoRoot, "rev-parse", "HEAD");
+  git(repoRoot, "config", "diff.suppressBlankEmpty", "true");
+
+  const patch = patchOf(readDiffBetween(repoRoot, first, second, ["spaced.txt"]));
+
+  assert.match(patch, /^@@ -1,3 \+1,3 @@\n a\n \n-b\n\+c\n$/m);
+});
+
 test("readDiffBetween reports an untouched file as an empty diff, not a failure", () => {
   const { repoRoot, first, second } = repoWithTwoCommits();
 

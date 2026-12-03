@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- A repository whose git config sets `diff.suppressBlankEmpty` numbers its
+  diff lines right. Every line below a blank unchanged line used to be
+  numbered one short, in the review and in its replay, so a comment's
+  `file:line` pointed the agent at the line above the one the reviewer
+  meant.
 - A repository whose git config sets `log.showSignature` lists only its
   branch's commit subjects beside the intent. A signed commit used to add
   git's signature verdict (`Good "git" signature for …`) to the list as if

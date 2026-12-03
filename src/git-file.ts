@@ -55,7 +55,9 @@ export type DiffBetween =
  * with `parseDiff`, which strips exactly those, so `diff.noprefix` turned
  * `b/real.txt` into `real.txt` and its response hunks were never found.
  * `--no-color`: `color.ui=always` colors even a pipe, and an escape-wrapped
- * header is no file to `parseDiff`.
+ * header is no file to `parseDiff`. `-c diff.suppressBlankEmpty=false`: that
+ * config drops a blank context line's ` ` marker, and diff2html, skipping the
+ * empty line, numbered every line below it one short.
  */
 export function readDiffBetween(
   repoRoot: string,
@@ -66,6 +68,8 @@ export function readDiffBetween(
   if (!COMMIT_PATTERN.test(from) || !COMMIT_PATTERN.test(to)) return { state: "unreachable" };
   try {
     const args = [
+      "-c",
+      "diff.suppressBlankEmpty=false",
       "--literal-pathspecs",
       "diff",
       "--no-ext-diff",
