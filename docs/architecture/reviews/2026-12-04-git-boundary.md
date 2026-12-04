@@ -24,15 +24,16 @@ here.
 What the recent history shows is a defect cluster: one class of bug, fixed one
 instance at a time.
 
-| Signal (2026-11-20 → 2026-12-04)                                           | Number                            |
-| -------------------------------------------------------------------------- | --------------------------------- |
-| Non-merge commits touching `src/`                                          | 6                                 |
-| …that are `fix(…)`                                                         | **6 of 6**                        |
-| …touching one of the four git-spawning files                               | **5 of 6**                        |
-| Fixes of the class "user git config leaks into output the review parses"   | **7 in 10 days** (one still open) |
-| `src/` files that spawn `git` with `execFileSync`                          | 4, with **7** call sites          |
-| Separate runner shapes for those 7 calls                                   | 4 (see section 2)                 |
-| Hostile config keys that still change a reader's answer on `main` (probed) | **6 of 16**                       |
+| Signal (2026-11-20 → 2026-12-04 unless stated)                             | Number                               |
+| -------------------------------------------------------------------------- | ------------------------------------ |
+| Non-merge commits touching `src/`                                          | 6                                    |
+| …that are `fix(…)`                                                         | **6 of 6**                           |
+| …touching one of the four git-spawning files                               | **5 of 6**                           |
+| Fixes of the class "user git config leaks into output the review parses"   | **6** in window (5 merged, 1 open)   |
+| …including #102, 2026-11-14 → 2026-12-01                                   | **7 in ~3 weeks** (6 merged, 1 open) |
+| `src/` files that spawn `git` with `execFileSync`                          | 4, with **7** call sites             |
+| Separate runner shapes for those 7 calls                                   | 4 (see section 2)                    |
+| Hostile config keys that still change a reader's answer on `main` (probed) | **6 of 16**                          |
 
 The seven fixes, in order. Each one is one flag at one or two call sites, plus
 its own fixture test:
@@ -141,9 +142,9 @@ file's approved and last-round forms (`src/server/session-files.ts`,
 full-file highlighting and `src/anchor-drift.ts`. Any user with one of the open
 keys in `~/.gitconfig` sees the bug in every review, and it shows up as a
 wrong line number or a missing file, not as an error. The cost is real:
-seven fix PRs, each with its own fixture test and CHANGELOG entry, in ten days
-on a repo whose total churn is otherwise near zero. The probe shows there are
-more to come.
+seven fix PRs in under three weeks, six merged with their own fixture test and
+CHANGELOG entry and one still open, on a repo whose total churn is otherwise
+near zero. The probe shows there are more to come.
 
 ## 3. Proposal
 
@@ -319,7 +320,13 @@ const PINNED: Record<string, string> = {
 /** Keys deliberately left to the user, with the decision that left them. */
 const HONOURED: Record<string, string> = {};
 /** Keys seen to change an answer, not yet decided: docs/architecture/reviews/2026-12-04-git-boundary.md */
-const UNDECIDED = ["diff.context", "diff.orderFile", "core.quotePath", "core.abbrev", "textconv"];
+const UNDECIDED: Record<string, string> = {
+  "diff.context": "1",
+  "diff.orderFile": "order.txt", // fixture's order.txt lists app/[id]/page.tsx before f.txt
+  "core.quotePath": "false", // fixture commits a non-ASCII path
+  "core.abbrev": "12",
+  "diff.lockb.textconv": "cat", // fixture's .gitattributes: *.lockb diff=lockb
+};
 
 const READERS = {
   extractDiff: (repo) => extractDiff(repo, "feat", "main"),
@@ -329,25 +336,39 @@ const READERS = {
   unpublishedCommits: (repo) => unpublishedCommits(repo, { published: base, tip, base: "main" }),
 };
 
+/** Every reader's answer in a fresh fixture repo with `config` in its local .git/config. */
+const answers = (config: Record<string, string> = {}) => {
+  const repo = fixtureRepo(config);
+  return Object.fromEntries(Object.entries(READERS).map(([name, read]) => [name, read(repo)]));
+};
+const clean = answers();
+
 for (const [key, value] of Object.entries(PINNED)) {
   test(`${key}=${value} changes no git reader's answer`, () => {
-    /* clean vs hostile, per reader */
+    assert.deepEqual(answers({ [key]: value }), clean);
   });
 }
-test("UNDECIDED only shrinks", () => assert.ok(UNDECIDED.length <= 5));
+for (const [key, value] of Object.entries({ ...HONOURED, ...UNDECIDED })) {
+  test(`${key}=${value} still changes some git reader's answer`, () => {
+    assert.notDeepEqual(answers({ [key]: value }), clean, `${key} now pinned: move to PINNED`);
+  });
+}
 ```
 
 A future key is then **one row and one pin**, not a fixture test per call
-site. The `UNDECIDED` list gives a daily run a finite to-do list, where today
-every run has to rediscover the class. A key that lands in `PINNED` without a
-matching line in `PINNED_OPTIONS`/`PATCH_FLAGS` fails the test.
+site. The `UNDECIDED` table gives a daily run a finite to-do list, where today
+every run has to rediscover the class. Every row is checked against the same
+clean-config answers, so the tables cannot drift from the code: a key that
+lands in `PINNED` without a matching line in `PINNED_OPTIONS`/`PATCH_FLAGS`
+fails, and a key in `UNDECIDED` or `HONOURED` that some change silently pins
+also fails until its row moves to `PINNED`.
 
 Both tests run under `pnpm test`, which is already a gate.
 
 ## 5. Alternatives rejected
 
 - **Keep fixing one key per daily run.** That is what has happened, seven
-  times in ten days, and it works key by key. But each run fixes only the sites it thinks to check. #120 found
+  times in under three weeks, and it works key by key. But each run fixes only the sites it thinks to check. #120 found
   `readDiffBetween` was "the only diff call in the repo without
   `--no-color`", and #117 found `--no-textconv` on one diff and not the
   other two. Nothing records which keys are settled. The probe found five more keys with no owner.
