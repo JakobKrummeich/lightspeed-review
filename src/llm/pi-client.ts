@@ -7,6 +7,7 @@ import type {
   Models,
   MutableModels,
 } from "@earendil-works/pi-ai";
+import { EXAMPLE_MODEL } from "../config.ts";
 import type { ProviderConfig, ThinkingLevel } from "../config.ts";
 import {
   LOGIN_PROVIDERS,
@@ -96,7 +97,7 @@ function resolveModel(models: Models, reference: string): Model<Api> {
     throw piError("pi_model_unknown", `unknown model \`${reference}\``, {
       detail:
         providerId === ""
-          ? "`model` must be `<provider>/<model-id>`, e.g. anthropic/claude-sonnet-4-5"
+          ? `\`model\` must be \`<provider>/<model-id>\`, e.g. ${EXAMPLE_MODEL}`
           : MODEL_FIX,
     });
   }
@@ -105,9 +106,7 @@ function resolveModel(models: Models, reference: string): Model<Api> {
 
 /** The one edit that turns grouping back on, worded as the edit and not as the
  * rule: `model` is never defaulted, so there is always a line to change. */
-export const MODEL_FIX =
-  "set `model` in .lightspeed.conf.json to a model you can reach," +
-  " e.g. anthropic/claude-sonnet-4-5";
+export const MODEL_FIX = `set \`model\` in .lightspeed.conf.json to a model you can reach, e.g. ${EXAMPLE_MODEL}`;
 
 /** pi-ai never throws for request failures — it returns a message with an error stop reason. */
 function rejectFailedReply(reply: AssistantMessage, input: GroupingCallInput): void {

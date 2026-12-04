@@ -399,7 +399,7 @@ test("a model no provider has is named, with what it cost and what fixes it", as
   assert.equal(
     result.fix,
     "set `model` in .lightspeed.conf.json to a model you can reach," +
-      " e.g. anthropic/claude-sonnet-4-5",
+      " e.g. anthropic/claude-sonnet-5-5",
   );
 });
 

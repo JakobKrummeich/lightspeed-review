@@ -51,7 +51,7 @@ test("an entry under the current id beats one under the old id, in either order"
 });
 
 test("a config naming no renamed provider gets no help", () => {
-  assert.deepEqual(renamedProviderHelp({ model: "anthropic/claude-sonnet-4-5" }), []);
+  assert.deepEqual(renamedProviderHelp({ model: "anthropic/claude-sonnet-5-5" }), []);
   assert.deepEqual(
     renamedProviderHelp({ model: "azure/gpt-5", providers: { azure: { baseUrl: "u" } } }),
     [],

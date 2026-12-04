@@ -123,7 +123,7 @@ A pair nothing resolves is `pi_model_unknown` — and it does not fail the revie
 because grouping is the only thing the model is used for: the round comes back
 as one `All Changes` group whose reason, printed by `open`/`publish`, is the rule that
 was broken and not the pair you wrote — for a model id, that `model` must be
-`<provider>/<model-id>`, e.g. `anthropic/claude-sonnet-4-5`. So a wrong model id
+`<provider>/<model-id>`, e.g. `anthropic/claude-sonnet-5-5`. So a wrong model id
 costs a reading order rather than a review, and a diff of one file never notices
 at all, because that one skips the model. `--model <name>` on `open` or `publish` overrides the
 configured model for a single run, which is how to try one without editing the
@@ -132,7 +132,10 @@ file.
 `thinking` is pi's own `ModelThinkingLevel` and not a boolean: `off`, `minimal`,
 `low`, `medium`, `high`, `xhigh`, `max`, handed to pi-ai as written. No thinking
 is **`off`**, not `none` — `none` is `config_invalid` listing the seven — and
-`off` is the one level that sends no reasoning parameter with the request.
+`off` is the one level that sends no reasoning parameter with the request. A
+model pi-ai's catalog gives no `off` level, such as `anthropic/claude-sonnet-5-5`,
+still thinks then: pi-ai sends it adaptive thinking at `low` effort rather than a
+`disabled` the provider would reject.
 
 `port` is where the review server listens, on `127.0.0.1` and nowhere else: a
 review is read on the machine that runs it. It must be 1-65535. A review server
@@ -192,7 +195,7 @@ A fuller one, naming every key but a provider entry:
 
 ```json
 {
-  "model": "anthropic/claude-sonnet-4-5",
+  "model": "anthropic/claude-sonnet-5-5",
   "thinking": "medium",
   "port": 4388,
   "stateDir": "~/.lightspeed",
