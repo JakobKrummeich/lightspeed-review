@@ -60,22 +60,22 @@
     "@earendil-works/pi-ai": "1.8.0",
     "@toon-format/toon": "^4.4.0",
     "axi-sdk-js": "^0.1.14",
-    "diff2html": "^3.4.56",
+    "diff2html": "^3.5.0",
     "highlight.js": "^11.12.0",
     "typebox": "^1.4.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/node": "^22.20.5",
-    "dependency-cruiser": "^18.8.0",
+    "@types/node": "^22.20.7",
+    "dependency-cruiser": "^18.9.0",
     "esbuild": "^0.28.2",
-    "eslint": "^10.15.0",
+    "eslint": "^10.16.0",
     "jscpd": "^5.4.3",
     "prettier": "^3.10.1",
     "stylelint": "^17.16.0",
     "stylelint-config-standard": "^40.0.0",
     "stylelint-declaration-strict-value": "^1.13.0",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.73.0"
+    "typescript-eslint": "^8.74.0"
   }
 }
