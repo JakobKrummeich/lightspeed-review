@@ -126,7 +126,7 @@ test("a repository with no config says so, instead of reporting no sessions", ()
   const help = output.help as string[];
   assert.equal(help.length, 2);
   assert.match(help[0]!, /^Run `lightspeed init --config` to write \.lightspeed\.conf\.json here/);
-  assert.match(help[0]!, /anthropic\/claude-sonnet-4-5/);
+  assert.match(help[0]!, /anthropic\/claude-sonnet-5-5/);
   assert.match(help[1]!, /^Run `lightspeed open <branch> \[base\] --intent /);
 });
 

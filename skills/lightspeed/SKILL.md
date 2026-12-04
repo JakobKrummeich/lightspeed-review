@@ -151,12 +151,12 @@ The repository needs `.lightspeed.conf.json` in its root.
 Run `lightspeed init --config` to write one:
 
 ```json
-{ "model": "anthropic/claude-sonnet-4-5", "thinking": "off" }
+{ "model": "anthropic/claude-sonnet-5-5", "thinking": "off" }
 ```
 
 `model` is never defaulted and no command lists the ids. Name one you can
 reach:
-- `anthropic/claude-sonnet-4-5`
+- `anthropic/claude-sonnet-5-5`
 - `anthropic/claude-haiku-4-5`
 - `openai/gpt-5`
 

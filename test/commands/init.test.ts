@@ -342,13 +342,13 @@ test("--config never overwrites a config that is already there", () => {
   const place = roots();
   const target = seed(
     join(place.cwd, ".lightspeed.conf.json"),
-    '{"model": "anthropic/claude-sonnet-4-5", "thinking": "high"}',
+    '{"model": "anthropic/claude-sonnet-5-5", "thinking": "high"}',
   );
 
   const output = run(place, { agent: "pi", config: true });
 
   assert.equal((output.config as Report).status, "exists");
-  assert.match(readFileSync(target, "utf8"), /claude-sonnet-4-5/);
+  assert.match(readFileSync(target, "utf8"), /claude-sonnet-5-5/);
   assert.equal(skill(output).status, "written", "the skill is still installed");
   assert.ok((output.help as string[]).some((line) => line.includes(".lightspeed.conf.json")));
 });

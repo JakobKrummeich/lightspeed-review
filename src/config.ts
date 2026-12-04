@@ -139,16 +139,22 @@ export const STARTER_CONFIG: Pick<LightspeedConfig, "model" | "thinking"> = {
 const CREATE_HELP = `Create ${CONFIG_FILENAME} with {"model": "${STARTER_CONFIG.model}", "thinking": "${STARTER_CONFIG.thinking}"}`;
 
 /**
+ * The one id every hint and error names as its example, and the first of
+ * REACHABLE_MODELS, so the test that resolves that list in pi-ai's catalog
+ * covers every place a user is told what to write. pi-ai retires ids from its
+ * catalog without a changelog line (1.8.0 dropped
+ * `anthropic/claude-sonnet-4-5`, the example until then), and a hint naming a
+ * retired id sends its reader straight back to `pi_model_unknown`.
+ */
+export const EXAMPLE_MODEL = "anthropic/claude-sonnet-5-5";
+
+/**
  * Named because `model` is the one key nothing defaults and nothing in the CLI
  * resolves: there is no `models` command, so `<provider/model>` is a placeholder
  * an agent can only guess at — and a guess that looks right
  * (`anthropic/claude-sonnet-4`) degrades every review to one group without failing.
  */
-export const REACHABLE_MODELS = [
-  "anthropic/claude-sonnet-4-5",
-  "anthropic/claude-haiku-4-5",
-  "openai/gpt-5",
-];
+export const REACHABLE_MODELS = [EXAMPLE_MODEL, "anthropic/claude-haiku-4-5", "openai/gpt-5"];
 
 export const HELP_WRITE_CONFIG = "Run `lightspeed init --config` to write it here";
 
@@ -321,7 +327,7 @@ function requireModel(value: unknown): string {
   if (model === undefined || model.length === 0) {
     throw invalid(
       `${CONFIG_FILENAME} is missing required key \`model\``,
-      "example: anthropic/claude-sonnet-4-5",
+      `example: ${EXAMPLE_MODEL}`,
     );
   }
   return model;

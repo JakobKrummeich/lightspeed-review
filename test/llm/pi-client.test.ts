@@ -19,6 +19,7 @@ import type {
 import { mistralProvider } from "@earendil-works/pi-ai/providers/mistral";
 import { runGroupingCall } from "../../src/llm/pi-client.ts";
 import { ReviewError } from "../../src/errors.ts";
+import { REACHABLE_MODELS } from "../../src/config.ts";
 import type { ProviderConfig, ThinkingLevel } from "../../src/config.ts";
 
 function fauxModels(
@@ -139,11 +140,30 @@ test("an unknown model id on a known provider reports pi_model_unknown", async (
       assert.equal(
         error.detail,
         "set `model` in .lightspeed.conf.json to a model you can reach," +
-          " e.g. anthropic/claude-sonnet-4-5",
+          " e.g. anthropic/claude-sonnet-5-5",
       );
       return true;
     },
   );
+});
+
+/**
+ * pi-ai's catalog is the only authority on which ids exist, and it retires them
+ * without a changelog line: 1.8.0 dropped `anthropic/claude-sonnet-4-5` while
+ * every hint here still named it, so the fix a `pi_model_unknown` printed led
+ * straight back to `pi_model_unknown`. Read from the builtin providers alone,
+ * with no credential store: nothing here may reach the network.
+ */
+test("every model the hints name is one pi-ai's builtin catalog has", async () => {
+  const { builtinProviders } = await import("@earendil-works/pi-ai/providers/all");
+  const models = createModels();
+  for (const provider of builtinProviders()) models.setProvider(provider);
+
+  for (const reference of REACHABLE_MODELS) {
+    const separator = reference.indexOf("/");
+    const model = models.getModel(reference.slice(0, separator), reference.slice(separator + 1));
+    assert.ok(model, `${reference} is not in pi-ai's catalog`);
+  }
 });
 
 /** No provider in the reference is the one case where the format really is wrong. */
@@ -265,11 +285,11 @@ test("a missing credential for a login-capable provider suggests lightspeed logi
         errorMessage: "Provider is not configured: anthropic",
       }),
     ],
-    { id: "anthropic", model: "claude-sonnet-4-5" },
+    { id: "anthropic", model: "claude-sonnet-5-5" },
   );
 
   await assert.rejects(
-    () => call(models, [userMessage], "off", "anthropic/claude-sonnet-4-5"),
+    () => call(models, [userMessage], "off", "anthropic/claude-sonnet-5-5"),
     (error: unknown) =>
       error instanceof ReviewError &&
       error.code === "pi_auth_missing" &&

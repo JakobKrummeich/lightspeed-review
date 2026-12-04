@@ -123,7 +123,7 @@ A pair nothing resolves is `pi_model_unknown` — and it does not fail the revie
 because grouping is the only thing the model is used for: the round comes back
 as one `All Changes` group whose reason, printed by `open`/`publish`, is the rule that
 was broken and not the pair you wrote — for a model id, that `model` must be
-`<provider>/<model-id>`, e.g. `anthropic/claude-sonnet-4-5`. So a wrong model id
+`<provider>/<model-id>`, e.g. `anthropic/claude-sonnet-5-5`. So a wrong model id
 costs a reading order rather than a review, and a diff of one file never notices
 at all, because that one skips the model. `--model <name>` on `open` or `publish` overrides the
 configured model for a single run, which is how to try one without editing the
@@ -192,7 +192,7 @@ A fuller one, naming every key but a provider entry:
 
 ```json
 {
-  "model": "anthropic/claude-sonnet-4-5",
+  "model": "anthropic/claude-sonnet-5-5",
   "thinking": "medium",
   "port": 4388,
   "stateDir": "~/.lightspeed",

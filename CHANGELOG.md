@@ -60,7 +60,7 @@ refused one`). It used to answer `server_unreachable` with "the port is
   or word (`invalid_arguments`), exiting 2. `stop --port 4000` used to stop
   the server on the configured port, and `stop <branch>` to shut down every
   review on it; the refusal now points at `lightspeed end` to close one.
-- Grouping runs on pi-ai 1.6.0, with its updated model catalog (models.dev
+- Grouping runs on pi-ai 1.8.0, with its updated model catalog (models.dev
   v2: realtime and image-only models are no longer offered as chat models;
   GPT-6.2 Astra and GPT-6.2 Sol on `openai`, `azure` and `openai-codex`)
   and provider fixes — e.g. Mistral streams are no longer cut off
@@ -69,6 +69,22 @@ refused one`). It used to answer `server_unreachable` with "the port is
   endpoints, a Zhipu/Z.ai usage-limit error is no longer retried as a
   transient 429, and Groq's Qwen models no longer fail with
   `400 Unexpected message role`.
+  `thinking` reaches more models as configured: `off` no longer fails with a
+  400 on Claude Sonnet 5.5 through GitHub Copilot, or on Claude Opus 5.5 and
+  Sonnet 5.5 through Cloudflare AI Gateway and Vercel AI Gateway; `xhigh` no
+  longer fails before the request on Gemini 4 Hydrogen and Neon;
+  `openai-codex` GPT-6 requests start at the configured level instead of
+  `medium`; and Amazon Bedrock's Kimi K3.1 and GLM 5.3 follow it instead of
+  always reasoning at `max`.
+  The catalog no longer lists models their providers retired, among them
+  `anthropic/claude-sonnet-4-5`; `gpt-4`, `gpt-4-turbo`, `gpt-4.1-nano`,
+  `o1`, `o1-pro`, `o3-mini` and `o4-mini` on `openai` and `azure`; the
+  Gemini 2.5 models on `google-vertex`; Mistral's Devstral models; and
+  Groq's `llama-3.3-70b-versatile`. A `model` naming one of them is now an
+  unknown model: every round comes back as one group, with that as its
+  reason. Set `model` to an id the provider still serves; lightspeed's
+  hints, the README and the skill, which named `anthropic/claude-sonnet-4-5`
+  as the model to set, now name `anthropic/claude-sonnet-5-5`.
   The Qwen Token Plan Team providers (`qwen-token-plan`,
   `qwen-token-plan-cn`) no longer offer the retired `deepseek-v3.2` and
   `deepseek-v4-flash`; use `deepseek-v4-flash-0731` or `deepseek-v4.1-flash`.

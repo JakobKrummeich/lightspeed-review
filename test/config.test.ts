@@ -30,12 +30,12 @@ function loadError(contents: string | undefined, repoRoot = repoWithConfig(conte
 
 test("reads model and thinking from .lightspeed.conf.json", () => {
   const repoRoot = repoWithConfig(
-    JSON.stringify({ model: "anthropic/claude-sonnet-4-5", thinking: "off" }),
+    JSON.stringify({ model: "anthropic/claude-sonnet-5-5", thinking: "off" }),
   );
 
   const config = loadConfig(repoRoot);
 
-  assert.equal(config.model, "anthropic/claude-sonnet-4-5");
+  assert.equal(config.model, "anthropic/claude-sonnet-5-5");
   assert.equal(config.thinking, "off");
 });
 
@@ -93,7 +93,7 @@ test("missing config file names the directory, the command and a model that exis
   );
   assert.equal(error.suggestions.length, 2);
   assert.match(error.suggestions[0]!, /^Run `lightspeed init --config` to write it here$/);
-  assert.match(error.suggestions[1]!, /anthropic\/claude-sonnet-4-5/);
+  assert.match(error.suggestions[1]!, /anthropic\/claude-sonnet-5-5/);
   assert.match(error.suggestions[1]!, /anthropic\/claude-haiku-4-5/);
   assert.match(error.suggestions[1]!, /openai\/gpt-5/);
   assert.match(error.suggestions[1]!, /lightspeed login <provider>/);
