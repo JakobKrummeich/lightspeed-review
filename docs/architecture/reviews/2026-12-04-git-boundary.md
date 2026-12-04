@@ -306,9 +306,25 @@ already runs. That file is protected, so the choice is a human's.
 over every exported git reader. It writes each hostile key into a fixture
 repo's local config, the way `test/git-file.test.ts:69` and
 `test/diff-extract.test.ts:240` already do, and asserts the answer is
-identical to the clean-config answer:
+identical to the clean-config answer. The fixture is built **once**, so every
+row is read against the same commit SHAs. Each row sets one key, reads, and
+unsets it. The file isolates itself from the developer's own `~/.gitconfig`;
+`node --test` runs each test file in its own process, so this is file-local.
+The `UNDECIDED` values are the ones the section 2 probe showed change an
+answer:
 
 ```ts
+// A developer's diff.context=0 would otherwise already be in the "clean" answers.
+process.env.GIT_CONFIG_GLOBAL = "/dev/null";
+process.env.GIT_CONFIG_NOSYSTEM = "1";
+
+/**
+ * One repo: main + feat, with a blank context line in f.txt, a non-ASCII
+ * path, app/[id]/page.tsx beside app/i/page.tsx, `.gitattributes` holding
+ * `f.txt diff=up`, and order.txt listing f.txt before app/i/page.tsx.
+ */
+const { repo, base, tip } = gitBoundaryFixture();
+
 /** Keys pinned in src/git.ts. Each row must leave every reader's answer unchanged. */
 const PINNED: Record<string, string> = {
   "color.ui": "always", // #120
@@ -321,39 +337,49 @@ const PINNED: Record<string, string> = {
 const HONOURED: Record<string, string> = {};
 /** Keys seen to change an answer, not yet decided: docs/architecture/reviews/2026-12-04-git-boundary.md */
 const UNDECIDED: Record<string, string> = {
-  "diff.context": "1",
-  "diff.orderFile": "order.txt", // fixture's order.txt lists app/[id]/page.tsx before f.txt
-  "core.quotePath": "false", // fixture commits a non-ASCII path
-  "core.abbrev": "12",
-  "diff.lockb.textconv": "cat", // fixture's .gitattributes: *.lockb diff=lockb
+  "diff.context": "0", // probed: extractDiff's hunks lose all context
+  "diff.orderFile": "order.txt", // probed: extractDiff's file order changes
+  "core.quotePath": "false", // probed: the non-ASCII path's headers change form
+  "core.abbrev": "40", // probed: readDiffBetween's index line changes width
+  "diff.up.textconv": "tr a-z A-Z", // probed: extractDiff shows the converted text
 };
 
 const READERS = {
-  extractDiff: (repo) => extractDiff(repo, "feat", "main"),
-  readDiffBetween: (repo) => readDiffBetween(repo, base, tip, ["f.txt", "app/[id]/page.tsx"]),
-  readFileAtCommit: (repo) => readFileAtCommit(repo, tip, "f.txt"),
-  branchState: (repo) => branchState(repo, "feat"),
-  unpublishedCommits: (repo) => unpublishedCommits(repo, { published: base, tip, base: "main" }),
+  extractDiff: () => extractDiff(repo, "feat", "main"),
+  readDiffBetween: () => readDiffBetween(repo, base, tip, ["f.txt", "app/[id]/page.tsx"]),
+  readFileAtCommit: () => readFileAtCommit(repo, tip, "f.txt"),
+  branchState: () => branchState(repo, "feat"),
+  unpublishedCommits: () => unpublishedCommits(repo, { published: base, tip, base: "main" }),
 };
 
-/** Every reader's answer in a fresh fixture repo with `config` in its local .git/config. */
-const answers = (config: Record<string, string> = {}) => {
-  const repo = fixtureRepo(config);
-  return Object.fromEntries(Object.entries(READERS).map(([name, read]) => [name, read(repo)]));
+/** Every reader's answer with `key` set in the fixture's local config, if given. */
+const answers = (key?: string, value?: string) => {
+  if (key) git(repo, "config", key, value ?? "");
+  try {
+    return Object.fromEntries(Object.entries(READERS).map(([name, read]) => [name, read()]));
+  } finally {
+    if (key) git(repo, "config", "--unset", key);
+  }
 };
 const clean = answers();
 
 for (const [key, value] of Object.entries(PINNED)) {
   test(`${key}=${value} changes no git reader's answer`, () => {
-    assert.deepEqual(answers({ [key]: value }), clean);
+    assert.deepEqual(answers(key, value), clean);
   });
 }
 for (const [key, value] of Object.entries({ ...HONOURED, ...UNDECIDED })) {
   test(`${key}=${value} still changes some git reader's answer`, () => {
-    assert.notDeepEqual(answers({ [key]: value }), clean, `${key} now pinned: move to PINNED`);
+    assert.notDeepEqual(answers(key, value), clean, `${key} now pinned: move to PINNED`);
   });
 }
 ```
+
+A prototype of this harness was run against `main` (61ce774) for this review.
+All five `UNDECIDED` rows change an answer. `color.ui`, `diff.noprefix` and
+`diff.external` leave every answer unchanged, and unsetting a key restores the
+clean answers. `diff.suppressBlankEmpty` still changes them, as expected until
+#122 merges, which is why the test lands at step 6, after the pins move.
 
 A future key is then **one row and one pin**, not a fixture test per call
 site. The `UNDECIDED` table gives a daily run a finite to-do list, where today
