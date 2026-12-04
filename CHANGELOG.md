@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- A file's approved, last-round or whole-file form pressed again after a new
+  round arrived shows the new round's answer. When git was still answering
+  the press from before the round, that late answer, about the old round's
+  commits, used to be shown in its place.
 - A repository whose git config sets `log.showSignature` lists only its
   branch's commit subjects beside the intent. A signed commit used to add
   git's signature verdict (`Good "git" signature for …`) to the list as if
