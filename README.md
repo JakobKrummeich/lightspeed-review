@@ -132,7 +132,10 @@ file.
 `thinking` is pi's own `ModelThinkingLevel` and not a boolean: `off`, `minimal`,
 `low`, `medium`, `high`, `xhigh`, `max`, handed to pi-ai as written. No thinking
 is **`off`**, not `none` — `none` is `config_invalid` listing the seven — and
-`off` is the one level that sends no reasoning parameter with the request.
+`off` is the one level that sends no reasoning parameter with the request. A
+model pi-ai's catalog gives no `off` level, such as `anthropic/claude-sonnet-5-5`,
+still thinks then: pi-ai sends it adaptive thinking at `low` effort rather than a
+`disabled` the provider would reject.
 
 `port` is where the review server listens, on `127.0.0.1` and nowhere else: a
 review is read on the machine that runs it. It must be 1-65535. A review server
