@@ -341,7 +341,7 @@ const UNDECIDED: Record<string, string> = {
   "diff.orderFile": "order.txt", // probed: extractDiff's file order changes
   "core.quotePath": "false", // probed: the non-ASCII path's headers change form
   "core.abbrev": "40", // probed: readDiffBetween's index line changes width
-  "diff.up.textconv": "tr a-z A-Z", // probed: extractDiff shows the converted text
+  "diff.up.textconv": "sh -c 'tr a-z A-Z < \"$0\"'", // probed: extractDiff shows the converted text
 };
 
 const READERS = {
@@ -376,9 +376,12 @@ for (const [key, value] of Object.entries({ ...HONOURED, ...UNDECIDED })) {
 ```
 
 A prototype of this harness was run against `main` (61ce774) for this review.
-All five `UNDECIDED` rows change an answer. `color.ui`, `diff.noprefix` and
-`diff.external` leave every answer unchanged, and unsetting a key restores the
-clean answers. `diff.suppressBlankEmpty` still changes them, as expected until
+All five `UNDECIDED` rows change an answer. The textconv driver has to read
+its file argument, because git runs it as `<cmd> <tempfile>`: a stdin-only
+`tr a-z A-Z` makes `git diff` exit 128 with `fatal: unable to read files to
+diff`, so `extractDiff` would throw instead of showing converted text.
+`color.ui`, `diff.noprefix` and `diff.external` leave every answer unchanged,
+and unsetting a key restores the clean answers. `diff.suppressBlankEmpty` still changes them, as expected until
 #122 merges, which is why the test lands at step 6, after the pins move.
 
 A future key is then **one row and one pin**, not a fixture test per call
