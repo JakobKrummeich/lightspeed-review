@@ -727,6 +727,41 @@ test("a redraw while git is still answering says so, rather than saying it faile
   assert.match(diffText(page), /Feedback is off in this view/);
 });
 
+test("an answer landing after the reviewer pressed Branch diff leaves the branch diff up", async (t) => {
+  // The reviewer's last press is the view: a late answer painted over it would put the
+  // approved form under a Branch diff the reviewer had just asked for.
+  const page = reapprovalPage(t, { data: formData() });
+  page.pickForm("notes.txt", "approved");
+
+  page.pickForm("notes.txt", "branch");
+  await page.settle();
+
+  assert.equal(page.fileBlock("notes.txt").getAttribute("data-form"), "branch");
+  assert.equal(pressed(page, "branch"), "true");
+  assert.doesNotMatch(diffText(page), /Feedback is off in this view/);
+});
+
+test("an answer landing after a new round is dropped, never served as the new round's", async (t) => {
+  // The answer is a diff of the old round's commits; kept, the next press would show it as
+  // this round's with nothing on screen saying so.
+  const page = reapprovalPage(t, { data: formData() });
+  page.pickForm("notes.txt", "approved");
+
+  page.view.update(
+    session([{ name: "API", rationale: "why API", files: [textFile("notes.txt")] }], [], {
+      "notes.txt": "needs-reapproval",
+    }),
+    "regrouped",
+  );
+  await page.settle();
+  press(page, `.lsr-index-entry[data-group-index="0"]`);
+  page.pickForm("notes.txt", "approved");
+  await page.settle();
+
+  assert.equal(page.asked.length, 2, "the new round's diff is a new question");
+  assert.match(diffText(page), /Feedback is off in this view/);
+});
+
 test("a refused answer is asked for again the next time the reviewer presses", async (t) => {
   const page = reapprovalPage(t, { missing: true });
   page.pickForm("notes.txt", "approved");
