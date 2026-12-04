@@ -762,6 +762,55 @@ test("an answer landing after a new round is dropped, never served as the new ro
   assert.match(diffText(page), /Feedback is off in this view/);
 });
 
+test("an old round's answer landing after the new round's press is dropped", async (t) => {
+  // The reviewer can be back on the file and pressing again before git answers the old
+  // round's question; that answer must neither paint over nor replace the new round's.
+  const page = reapprovalPage(t, { data: formData() });
+  const served = globalThis.fetch;
+  let release = (): void => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  const newRound = {
+    ...formData(),
+    diff: "--- a/notes.txt\n+++ b/notes.txt\n@@ -1 +1 @@\n-const reapproved = 4;\n+const since = 5;\n",
+  };
+  globalThis.fetch = async (input, init) => {
+    const url = String(input);
+    if (!url.includes("/approved-form")) return served(input, init);
+    page.asked.push(url);
+    if (page.asked.length === 1) {
+      await held;
+      return new Response(JSON.stringify(formData()), { status: 200 });
+    }
+    return new Response(JSON.stringify(newRound), { status: 200 });
+  };
+  page.pickForm("notes.txt", "approved");
+
+  page.view.update(
+    session([{ name: "API", rationale: "why API", files: [textFile("notes.txt")] }], [], {
+      "notes.txt": "needs-reapproval",
+    }),
+    "regrouped",
+  );
+  await page.settle();
+  press(page, `.lsr-index-entry[data-group-index="0"]`);
+  page.pickForm("notes.txt", "approved");
+  await page.settle();
+  release();
+  await page.settle();
+
+  assert.equal(page.asked.length, 2, "the new round's diff is a new question");
+  assert.match(diffText(page), /const reapproved = 4;/);
+  assert.doesNotMatch(diffText(page), /const approved = 1;/, "the old round's diff");
+
+  page.pickForm("notes.txt", "branch");
+  page.pickForm("notes.txt", "approved");
+  await page.settle();
+
+  assert.equal(page.asked.length, 2, "served from what the new round fetched");
+  assert.match(diffText(page), /const reapproved = 4;/);
+  assert.doesNotMatch(diffText(page), /const approved = 1;/, "nor kept for a later press");
+});
+
 test("a refused answer is asked for again the next time the reviewer presses", async (t) => {
   const page = reapprovalPage(t, { missing: true });
   page.pickForm("notes.txt", "approved");

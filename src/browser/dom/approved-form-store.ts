@@ -105,6 +105,7 @@ export function createApprovedFormStore(options: ApprovedFormStoreOptions): Appr
    * open on the branch diff.
    */
   const showing = new Map<string, FetchedForm>();
+  let round = 0;
 
   async function pick(option: HTMLElement): Promise<void> {
     const block = option.closest(".lsr-file");
@@ -130,10 +131,12 @@ export function createApprovedFormStore(options: ApprovedFormStoreOptions): Appr
     }
     answers.set(answerKey(form, path), "pending");
     showForm(root, path, form, FORM_PENDING[form]);
+    const asked = round;
     const data = await FETCHERS[form](key, path).catch(() => undefined);
     // Reviewer switched back, or a new round redrew the page, while git
     // answered: keeping the stale answer would serve a later press a diff of
     // the wrong two commits.
+    if (asked !== round) return;
     if (showing.get(path) !== form) {
       answers.delete(answerKey(form, path));
       return;
@@ -154,6 +157,7 @@ export function createApprovedFormStore(options: ApprovedFormStoreOptions): Appr
       }
     },
     forget() {
+      round += 1;
       answers.clear();
       showing.clear();
     },
