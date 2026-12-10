@@ -60,7 +60,7 @@ refused one`). It used to answer `server_unreachable` with "the port is
   or word (`invalid_arguments`), exiting 2. `stop --port 4000` used to stop
   the server on the configured port, and `stop <branch>` to shut down every
   review on it; the refusal now points at `lightspeed end` to close one.
-- Grouping runs on pi-ai 1.8.0, with its updated model catalog (models.dev
+- Grouping runs on pi-ai 1.9.0, with its updated model catalog (models.dev
   v2: realtime and image-only models are no longer offered as chat models;
   GPT-6.2 Astra and GPT-6.2 Sol on `openai`, `azure` and `openai-codex`)
   and provider fixes — e.g. Mistral streams are no longer cut off
@@ -88,6 +88,10 @@ refused one`). It used to answer `server_unreachable` with "the port is
   The Qwen Token Plan Team providers (`qwen-token-plan`,
   `qwen-token-plan-cn`) no longer offer the retired `deepseek-v3.2` and
   `deepseek-v4-flash`; use `deepseek-v4-flash-0731` or `deepseek-v4.1-flash`.
+  pi-ai 1.9.0 also retires `glm-5`, `kimi-k2.5` and `MiniMax-M2.5` on the
+  Qwen Token Plan Team providers, `opencode/claude-sonnet-4-5`, and older
+  OpenRouter models such as `openai/gpt-4`, `mistralai/mistral-large` and
+  `mistralai/devstral-2512`.
   Requests now send pi-ai's detailed `User-Agent` (`pi/<version> (...)`).
   A `kimi-coding` base URL override in Pi's `models.json` must now end in
   `/v1`.

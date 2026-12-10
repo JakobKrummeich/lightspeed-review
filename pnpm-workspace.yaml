@@ -2,5 +2,14 @@ allowBuilds:
   esbuild: true
   "@google/genai": false
   protobufjs: false
+# pi-ai 1.9.0 and the pi-schema and pi-telemetry it pins were inside pnpm's
+# 24h minimumReleaseAge when pi-ai was bumped; all three are out of it by
+# 2026-12-10 21:06 UTC (npm: pi-ai@1.9.0 published 21:05:20 UTC the day
+# before, the latest of the three). Drop this block after that — it is there
+# for the bump alone.
+minimumReleaseAgeExclude:
+  - "@earendil-works/pi-ai@1.9.0"
+  - "@earendil-works/pi-schema@1.9.0"
+  - "@earendil-works/pi-telemetry@1.9.0"
 overrides:
   zod: ^4.6.6
